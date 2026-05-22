@@ -2,6 +2,8 @@
 
 Demo **autocontenida** (clone & run con Docker) del [componente Messenger](https://symfony.com/doc/current/messenger.html) de Symfony, aplicado a un caso real: **notificar a los suscriptores cuando se publica un artículo**, sin hacerlos esperar.
 
+> 📝 **Post del blog:** [Messenger en Symfony: sacá el trabajo lento fuera del request](https://sincrodev.com/blog/symfony-messenger-tareas-async-fuera-del-request/)
+
 Es la **segunda parte** de una serie. La primera ([flujo editorial con Workflow](https://github.com/walteru/symfony-workflow-flujo-editorial)) modela los estados de un artículo; acá retomamos justo el momento en que entra a `publicado` y, en vez de mandar los mails dentro del request, los **encolamos** para que un worker los procese en segundo plano.
 
 ```
@@ -75,6 +77,14 @@ make down           # baja todo
 
 - Symfony 6.4 (PHP 8.3) · Messenger + Redis transport · Doctrine ORM con **SQLite**
 - Mailer (transport `null`) · Twig · Apache en el contenedor web
+
+## La serie Fast Track
+
+Este es el **#2** de una serie que desentraña secciones de *[Symfony: The Fast Track](https://symfony.com/doc/6.4/the-fast-track/en/index.html)* con casos de uso reales. Los tres componen sobre el mismo evento `entered.publicado` del Workflow:
+
+- **#1 Workflow** — estados, guards y eventos · [repo](https://github.com/walteru/symfony-workflow-flujo-editorial) · [post](https://sincrodev.com/blog/symfony-workflow-maquina-estados-flujo-editorial/)
+- **#2 Messenger** — trabajo lento fuera del request · [repo](https://github.com/walteru/symfony-messenger-tareas-async) · [post](https://sincrodev.com/blog/symfony-messenger-tareas-async-fuera-del-request/)
+- **#3 HttpCache + ESI** — páginas públicas rápidas · [repo](https://github.com/walteru/symfony-cache-paginas-publicas) · [post](https://sincrodev.com/blog/symfony-cache-paginas-publicas-rapidas-sin-servir-viejo/)
 
 ## Licencia
 
