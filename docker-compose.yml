@@ -1,0 +1,44 @@
+services:
+  # Contenedor "web": recibe el request, DESPACHA el mensaje (encola) y responde
+  # al instante. No envía los mails: solo deja la tarea en la cola.
+  app:
+    container_name: messenger-async-app
+    build:
+      context: docker/php-apache
+    volumes:
+      - ./src/:/var/www/html
+    ports:
+      - '8093:80'
+    depends_on:
+      - redis
+    networks:
+      - messenger-net
+
+  # Contenedor "worker": NO atiende HTTP. Corre `messenger:consume` en bucle,
+  # toma los mensajes de la cola y ejecuta los handlers en segundo plano.
+  # Misma imagen y mismo código que la web; lo único que cambia es el comando.
+  worker:
+    container_name: messenger-async-worker
+    build:
+      context: docker/php-apache
+    volumes:
+      - ./src/:/var/www/html
+    # Corre como www-data (dueño de var/) para no romper permisos de la base/cache.
+    # --time-limit y --memory-limit reciclan el proceso cada tanto (buena práctica).
+    command: ["su", "www-data", "-s", "/bin/sh", "-c", "php bin/console messenger:consume async -vv --time-limit=3600 --memory-limit=128M"]
+    depends_on:
+      - redis
+    restart: unless-stopped
+    networks:
+      - messenger-net
+
+  # La cola donde los mensajes esperan a ser procesados. No la exponemos al
+  # host: solo viaja por la red interna entre la web y el worker.
+  redis:
+    image: redis:7-alpine
+    container_name: messenger-async-redis
+    networks:
+      - messenger-net
+
+networks:
+  messenger-net:
